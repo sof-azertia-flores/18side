@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>十八国军棋 · AI 对战实验室</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="logo.svg" alt="" />十八国军棋</div>
+      <nav>
+        <button id="home" class="active"><i data-i="cube"></i>对战实验室</button
+        ><button id="docs"><i data-i="book"></i>规则与接入</button>
+      </nav>
+      <div class="right">
+        <span class="ready"><b></b>Wasmtime 就绪</span
+        ><button class="primary" id="new"><i data-i="plus"></i>新建对局</button>
+      </div>
+    </header>
+    <main>
+      <section class="stage" id="stage">
+        <div class="world">
+          <canvas id="board" aria-label="旋转、缩放三维棋盘，点击任一国家查看棋子"></canvas>
+          <div class="heading">
+            <div class="smallcaps">
+              <b></b><span id="matchTag">示例对局</span><em>/</em> SEED <span id="seed">42</span>
+            </div>
+            <h1 id="mode">6 阵营 × 3 国</h1>
+            <div class="sub" id="variant">同面联军</div>
+          </div>
+          <div class="vision">
+            <i data-i="eye"></i
+            ><select aria-label="观战视角" id="view"></select
+            ><i data-i="down"></i>
+          </div>
+          <div id="toolbox">
+            <button title="放大" id="zoomIn"><i data-i="plus"></i></button>
+            <button title="缩小" id="zoomOut"><i data-i="minus"></i></button>
+            <button title="重置视角" id="reset"><i data-i="focus"></i></button>
+            <button title="全屏" id="full"><i data-i="full"></i></button>
+          </div>
+          <div class="hint">
+            <i data-i="mouse"></i> 拖动旋转 <em>·</em> 滚轮缩放 <em>·</em> 点击查看国家
+          </div>
+          <div id="tooltip" hidden></div>
+          <div id="loading">正在加载三维棋局…</div>
+          <div id="detail" hidden></div>
+          <div id="finish" hidden></div>
+        </div>
+        <div class="playbar">
+          <div class="controls">
+            <button title="回到开局" id="first"><i data-i="first"></i></button>
+            <button title="上一手" id="prev"><i data-i="prev"></i></button>
+            <button title="播放或暂停" id="play"><i data-i="play"></i></button>
+            <button title="下一手" id="next"><i data-i="next"></i></button>
+            <button title="跳到终局" id="last"><i data-i="last"></i></button>
+          </div>
+          <div class="timeline">
+            <input id="scrub" aria-label="对局进度" type="range" value="0" min="0" max="1" />
+          </div>
+          <div class="steps"><strong id="step">0</strong><em>/</em><span id="total">0</span> 手</div>
+          <select id="speed" title="播放速度">
+            <option>0.5×</option>
+            <option selected>1×</option>
+            <option>2×</option>
+            <option>5×</option>
+            <option>10×</option>
+          </select>
+        </div>
+      </section>
+      <aside>
+        <section class="panel factions">
+          <h2><i data-i="layers"></i>阵营战况 <small id="survivors"></small></h2>
+          <div id="teams"></div>
+        </section>
+        <section class="panel history">
+          <h2>
+            <i data-i="record"></i>行棋记录
+            <button id="import" title="导入 JSON 回放"><i data-i="upload"></i></button
+            ><input type="file" id="replay" hidden accept=".json" />
+            <button id="save" title="导出全知 JSON 回放"><i data-i="download"></i></button>
+          </h2>
+          <div id="log"></div>
+          <div class="resource">
+            <i data-i="bolt"></i>本手 Fuel <span id="fuel">—</span> <em>/ 10⁸</em>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="config">
+      <form id="form">
+        <h2>
+          <i data-i="cube"></i>新建对局
+          <button type="button" class="close" aria-label="关闭"><i data-i="close"></i></button>
+        </h2>
+        <div class="inside">
+          <div class="fields">
+            <label>阵营模式<select id="format"></select></label
+            ><label
+              >随机种子<input id="seedIn" type="number" value="42" min="0" max="2147483647" required
+            /></label>
+            <label
+              >手数上限<input type="number" id="limit" min="1" max="10000" value="1800" required
+            /></label>
+          </div>
+          <div class="rowTitle">
+            参赛策略<button type="button" id="add"><i data-i="upload"></i>加载 Wasm</button
+            ><input type="file" accept=".wasm" id="files" multiple hidden />
+          </div>
+          <div id="lineup"></div>
+          <p>
+            点击阵营左侧的箭头可逐国分配策略。每国独立实例，布阵与每手各 10⁸ Fuel，线性内存 100
+            MB。模块仅在本次会话中使用。
+          </p>
+          <div class="error" id="msg"></div>
+        </div>
+        <footer>
+          <button type="button" class="close">取消</button
+          ><button type="submit" id="start" class="primary"><i data-i="play"></i>运行对局</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="guide">
+      <h2>
+        <i data-i="book"></i>规则与接入<button class="close" aria-label="关闭">
+          <i data-i="close"></i>
+        </button>
+      </h2>
+      <div class="inside">
+        <h3>棋盘与阵营</h3>
+        <p>
+          六个面各有三国，中央的 27 个节点组成 3 × 3 × 3
+          立方体。每国的前线有三条栈道接入中心。六阵营可同面或跨面组队，三阵营按轴配对，两阵营按正负面组队。
+        </p>
+        <h3>行棋与胜负</h3>
+        <p>
+          公路一次走一格。铁路和栈道上，普通棋子只能沿单一坐标轴直行，工兵可沿连通的空路转弯。不可越子，不可攻击行营里的棋子。大本营内棋子不能移动。
+        </p>
+        <p>
+          同级同归于尽，炸弹与对方同灭，工兵能排雷。司令阵亡亮旗。夺旗、无棋可走或程序违规会使一国出局。最后仍有国家存活的阵营胜出。
+        </p>
+        <h3>接入自己的 AI</h3>
+        <p>
+          限时 90 分钟。用 C11 或 C++17 实现 <code>act()</code>。布阵时填写
+          <code>out.setup</code>，行棋时返回
+          <code>out.choice</code>。可看到自己和队友的棋种，无法额外通信。
+        </p>
+        <pre>
+python3 run.py build bot.cpp
+python3 run.py bench build/bot.wasm --games 2
+python3 run.py submit bot.cpp</pre
+        >
+        <p>
+          在「新建对局」加载编译后的
+          Wasm，配置各国策略。观战和回放包含完整局面，切换视角可以核对棋子可见性。
+        </p>
+        <div class="links">
+          <a href="/PROMPT.md" target="_blank">答题提示词 ↗</a
+          ><a href="/docs/RULES.md" target="_blank">完整规则 ↗</a
+          ><a href="/docs/ABI.md" target="_blank">输入输出 ↗</a
+          ><a href="/sdk/junqi.h" download>下载头文件 ↓</a
+          ><a href="/examples/starter.c" download>C 模板 ↓</a>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
