@@ -6,10 +6,10 @@
 
 ## 下载与发题
 
-- **[Linux x86_64 离线答题包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-agent-linux-x64.zip)** 内置编译器、Wasmtime 和两档 Wasm 陪练。发给答题 Agent 时，附上 [90 分钟任务书](PROMPT.md) 全文。
-- [精简答题包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-agent.zip) 适合已有 Python 开发环境的机器。
-- [主办方工具包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-organizer.zip) 包含计时、收件及裁判源码。可查阅[主办方操作说明](https://github.com/sof-azertia-flores/18side/blob/main/organizer/README.md)。
-- [查看棋盘截图](https://github.com/sof-azertia-flores/18side/blob/main/docs/arena.png) · [版本与下载校验](https://github.com/sof-azertia-flores/18side/releases/latest)
+- **[Linux x86_64 离线答题包](https://raw.githubusercontent.com/sof-azertia-flores/18side/bundles-v1.0.0/junqi-agent-linux-x64.zip)** 内置编译器、Wasmtime 和两档 Wasm 陪练。发给答题 Agent 时，附上 [90 分钟任务书](PROMPT.md) 全文。
+- [精简答题包](https://raw.githubusercontent.com/sof-azertia-flores/18side/bundles-v1.0.0/junqi-agent.zip) 适合已有 Python 开发环境的机器。
+- [主办方工具包](https://raw.githubusercontent.com/sof-azertia-flores/18side/bundles-v1.0.0/junqi-organizer.zip) 包含计时、收件及裁判源码。可查阅[主办方操作说明](https://github.com/sof-azertia-flores/18side/blob/main/organizer/README.md)。
+- [查看棋盘截图](https://github.com/sof-azertia-flores/18side/blob/main/docs/arena.png) · [版本说明](https://github.com/sof-azertia-flores/18side/releases/tag/v1.0.0) · [SHA-256 校验值](https://github.com/sof-azertia-flores/18side/blob/bundles-v1.0.0/SHA256SUMS.txt)
 
 ## 从 GitHub 启动三维对战
 
