@@ -13,8 +13,10 @@
 
 ## 从 GitHub 启动三维对战
 
+以下命令只下载 main 分支的最新源码，跳过含离线工具链的下载标签。
+
 ```bash
-git clone https://github.com/sof-azertia-flores/18side.git
+git clone --depth 1 --single-branch --no-tags --branch main https://github.com/sof-azertia-flores/18side.git
 cd 18side
 python3 -m venv .venv
 . .venv/bin/activate
