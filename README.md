@@ -2,9 +2,31 @@
 
 [参赛任务书](PROMPT.md) · [棋盘与规则](docs/RULES.md) · [输入输出约定](docs/ABI.md) · [C/C++ 头文件](sdk/junqi.h)
 
-## 立即运行
+18 个独立的 C / C++ 选手在三维棋盘上同时布阵，轮流行棋。每国有单独的 Wasm 实例，布阵与每手各限 1 亿 Fuel，线性内存上限为 100 MB。支持 6 阵营同面和交错、3 阵营、2 阵营四种配置。
 
-进入解压后的 `junqi` 目录。推荐 Linux x86_64、Python 3.10 至 3.13，预留至少 1 GB 磁盘。离线压缩包带有 `wheels/`，首次运行会在本地展开 Python 依赖和 Zig 编译器，无需 pip、网络、系统 Clang、Node 或 Docker。
+## 下载与发题
+
+- **[Linux x86_64 离线答题包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-agent-linux-x64.zip)** 内置编译器、Wasmtime 和两档 Wasm 陪练。发给答题 Agent 时，附上 [90 分钟任务书](PROMPT.md) 全文。
+- [精简答题包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-agent.zip) 适合已有 Python 开发环境的机器。
+- [主办方工具包](https://github.com/sof-azertia-flores/18side/releases/latest/download/junqi-organizer.zip) 包含计时、收件及裁判源码。可查阅[主办方操作说明](https://github.com/sof-azertia-flores/18side/blob/main/organizer/README.md)。
+- [查看棋盘截图](https://github.com/sof-azertia-flores/18side/blob/main/docs/arena.png) · [版本与下载校验](https://github.com/sof-azertia-flores/18side/releases/latest)
+
+## 从 GitHub 启动三维对战
+
+```bash
+git clone https://github.com/sof-azertia-flores/18side.git
+cd 18side
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 run.py serve
+```
+
+用浏览器打开 <http://127.0.0.1:3000/>，可以直接回放示例对局，也可点击「新建对局」选择陪练或加载自己的 Wasm。
+
+## 离线包与命令行测试
+
+解压后进入 `junqi` 目录。推荐 Linux x86_64、Python 3.10 至 3.13，预留至少 1 GB 磁盘。离线压缩包带有 `wheels/`，首次运行会在本地展开 Python 依赖和 Zig 编译器，无需 pip、网络、系统 Clang、Node 或 Docker。精简包请先执行上方创建虚拟环境、激活并安装依赖的三行命令。
 
 ```bash
 python3 run.py smoke
@@ -13,14 +35,6 @@ cp examples/starter.c bot.cpp
 python3 run.py build bot.cpp
 python3 run.py bench build/bot.wasm --vs both --games 1
 python3 run.py submit bot.cpp
-```
-
-精简包不含 wheels，请先用支持的 Python 环境安装依赖。后续示例均在同一环境运行。
-
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements.txt
 ```
 
 `smoke` 编译模板并在四种配置下各自战 72 手。`test` 检查规则、视野、资源限制、隔离和两种编译模式。`submit` 重新编译用户源文件，四种配置开局自测通过后在当前目录原子写入 `submission.zip`。正式截止由主办方外部记录，生成压缩包后应确保主办方已收到。
